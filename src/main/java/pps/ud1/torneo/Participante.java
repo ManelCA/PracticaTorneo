@@ -32,7 +32,8 @@ public abstract class Participante {
         if (id <= 0) {
             throw new IllegalArgumentException("El identificador debe ser positivo");
         }
-        if (nombre == null ) {
+        /* Modifiqué el if ya que solo comprobaba null que es un objeto y no llega para comprobar si llega un campo vacío */
+        if (nombre == null || nombre == "") {
                 throw new IllegalArgumentException("El nombre es obligatorio");
         }
         this.id = id;

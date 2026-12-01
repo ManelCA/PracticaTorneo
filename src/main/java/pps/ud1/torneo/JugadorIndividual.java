@@ -13,17 +13,23 @@ public class JugadorIndividual extends Participante {
 
     /**
      * Crea un jugador individual.
+     *
      * @param id
      * @param nombre
-     * @param edad Deberá tener un valor entre 16 y 99, en caso contrario, deberá lanzar una IllegalArgumentException
+     * @param edad   Deberá tener un valor entre 16 y 99, en caso contrario, deberá lanzar una IllegalArgumentException
      */
     public JugadorIndividual(int id, String nombre, int edad) {
         super(id, nombre);
+        // Añadí una validación para comprobar la edad
+        if(edad < 16 || edad > 99) {
+            throw new IllegalArgumentException("La edad mínima son 16 años y la máxima 99");
+        }
         this.edad = edad;
     }
 
     /**
      * El cálculo total supone la suma total de puntos.
+     *
      * @return
      */
     @Override
@@ -33,6 +39,7 @@ public class JugadorIndividual extends Participante {
 
     /**
      * El tipo de torneo para esta clase será siempre individual
+     *
      * @return
      */
     @Override
@@ -42,6 +49,7 @@ public class JugadorIndividual extends Participante {
 
     /**
      * Permite consultar la edad del Jugador
+     *
      * @return entero de la edad
      */
     public int getEdad() {
@@ -50,6 +58,7 @@ public class JugadorIndividual extends Participante {
 
     /**
      * Dos jugadores son iguales si tienen el mismo identificador
+     *
      * @param o
      * @return
      */
