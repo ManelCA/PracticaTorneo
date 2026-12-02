@@ -50,4 +50,20 @@ class EquipoTest {
             e.eliminarIntegrante(1);
         });
     }
+
+    /* Test para calcular la puntuación total  */
+    @Test
+    void comprobarPuntuacionTotal() {
+        Equipo e = new Equipo(1, "LosPacos", 10);
+        JugadorIndividual jugador1 = new JugadorIndividual(1, "Carlos", 20);
+        JugadorIndividual jugador2 = new JugadorIndividual(2, "Carlos2", 22);
+
+        e.agregarIntegrante(jugador1);
+        e.agregarIntegrante(jugador2);
+
+        jugador1.registrarPuntuacion(10);
+        jugador2.registrarPuntuacion(50);
+
+        Assertions.assertEquals(66, e.calcularPuntuacionFinal());
+    }
 }

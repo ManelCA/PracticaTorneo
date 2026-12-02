@@ -47,7 +47,7 @@ public abstract class Participante {
      * @param puntuacion
      */
     public void registrarPuntuacion(int puntuacion) {
-        if (puntuacion < 0 || puntuacion > 100) {
+        if (puntuacion <= 0 || puntuacion > 100) {
             throw new IllegalArgumentException("Puntuación fuera de rango");
         }
         puntuaciones.add(puntuacion);

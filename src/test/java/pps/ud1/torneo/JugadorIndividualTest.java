@@ -3,6 +3,8 @@ package pps.ud1.torneo;
 import org.junit.jupiter.api.Assertions;
 import org.junit.jupiter.api.Test;
 
+import java.time.LocalDate;
+
 import static org.junit.jupiter.api.Assertions.*;
 
 class JugadorIndividualTest {
@@ -40,16 +42,31 @@ class JugadorIndividualTest {
     /* Test para comprobar que la puntuación del participante empiece con 0 */
     @Test
     void comprobarPuntuacionParticipante() {
-            JugadorIndividual e = new JugadorIndividual(1, "Paco", 17);
-            Assertions.assertTrue(e.getPuntuaciones().isEmpty());
+        JugadorIndividual e = new JugadorIndividual(1, "Paco", 17);
+        Assertions.assertTrue(e.getPuntuaciones().isEmpty());
     }
 
     /* Test para comprobar que la puntuación del participante empiece con 0 */
     @Test
     void comprobarPuntuacionParticipanteNegativa() {
         assertThrows(IllegalArgumentException.class, () -> {
-        JugadorIndividual e = new JugadorIndividual(1, "Paco", 17);
-        e.registrarPuntuacion(-10);
+            JugadorIndividual e = new JugadorIndividual(1, "Paco", 17);
+            e.registrarPuntuacion(-10);
         });
+    }
+
+    /* Test para comprobar la puntuación del jugador  */
+    @Test
+    void comprobarPuntuacionJugador() {
+        JugadorIndividual j1 = new JugadorIndividual(1, "Juanito", 20);
+
+        assertThrows(IllegalArgumentException.class, () -> {
+            j1.registrarPuntuacion(-10);
+        });
+
+        j1.registrarPuntuacion(20);
+        j1.registrarPuntuacion(20);
+
+        assertEquals(40, j1.calcularPuntuacionFinal());
     }
 }

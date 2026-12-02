@@ -44,6 +44,7 @@ public class Torneo {
     /**
      * Creación de un torneo. Debe proporcionársele un nombre, tipo y el número máximo de participantes.
      * El resto de atributos tomarán valores por defecto y el estado será CREADO
+     *
      * @param nombre
      * @param tipo
      * @param capacidadMaxima
@@ -58,6 +59,9 @@ public class Torneo {
         if (capacidadMaxima <= 0) {
             throw new IllegalArgumentException("La capacidad debe ser positiva");
         }
+        if (comienzo.isAfter(fin)) {
+            throw new IllegalArgumentException("La fecha de fin no puede ser anterior a la de comienzo");
+        }
         this.nombre = nombre;
         this.tipo = tipo;
         this.capacidadMaxima = capacidadMaxima;
@@ -70,6 +74,7 @@ public class Torneo {
     /**
      * Permite inscribir a un jugador/equipo en el torneo si cumple las condiciones.
      * Comprueba que el torneo esté creado pues es el único estado en el que se permite la inscripción.
+     *
      * @param participante No podrá ser nulo ni estar participando en otro torneo
      * @return
      * @throws IllegalStateException
@@ -86,29 +91,35 @@ public class Torneo {
         if (this.participantes.size() >= this.capacidadMaxima) {
             throw new IllegalStateException("Torneo completo");
         }
-        if (!estaInscrito(participante)){
+        if (!estaInscrito(participante)) {
             this.participantes.add(participante);
             return true;
+        }
+        for (Participante j : this.participantes) {
+            if (j.getId() == participante.getId()) {
+                throw new IllegalArgumentException("Jugador Repetido");
+            }
         }
         return false;
     }
 
     /**
      * Cambia el estado del tornedo previa comprovación de si es correcto.
+     *
      * @param nuevoEstado
      * @throws IllegalArgumentException Estado nuevo nulo
-     * @throws IllegalStateException Nuevo estado no permitido
+     * @throws IllegalStateException    Nuevo estado no permitido
      */
     public void cambiarEstado(EstadoTorneo nuevoEstado)
-    throws IllegalArgumentException, IllegalStateException {
+            throws IllegalArgumentException, IllegalStateException {
         if (nuevoEstado == null) {
             throw new IllegalArgumentException("El nuevo estado no puede ser nulo");
         }
-        boolean permitido = switch (estado) {
-            case CREADO -> nuevoEstado == EstadoTorneo.FINALIZADO
-                || nuevoEstado == EstadoTorneo.CANCELADO;
-            case EN_CURSO -> nuevoEstado == EstadoTorneo.CREADO
-                || nuevoEstado == EstadoTorneo.CANCELADO;
+        boolean permitido = switch (this.estado) {
+            case CREADO -> nuevoEstado == EstadoTorneo.EN_CURSO
+                    || nuevoEstado == EstadoTorneo.CANCELADO;
+            case EN_CURSO -> nuevoEstado == EstadoTorneo.FINALIZADO
+                    || nuevoEstado == EstadoTorneo.CANCELADO;
             case FINALIZADO, CANCELADO -> false;
         };
         if (!permitido) {
@@ -119,23 +130,25 @@ public class Torneo {
 
     /**
      * Ordena las puntuaciones finales de los participantes
+     *
      * @return
      */
     public List<Participante> obtenerClasificacion() {
         return participantes.stream()
-            .sorted(Comparator.comparingDouble(Participante::calcularPuntuacionFinal)
-                .reversed().thenComparing(Participante::getNombre))
-            .toList();
+                .sorted(Comparator.comparingDouble(Participante::calcularPuntuacionFinal)
+                        .reversed().thenComparing(Participante::getNombre))
+                .toList();
     }
 
     /**
      * Recupera el participante con mayor puntuación final
+     *
      * @return
      */
     public Participante obtenerGanador() {
         Participante ganador = this.participantes.get(0);
-        for (Participante c : this.participantes){
-            if (c.calcularPuntuacionFinal() > ganador.calcularPuntuacionFinal()){
+        for (Participante c : this.participantes) {
+            if (c.calcularPuntuacionFinal() > ganador.calcularPuntuacionFinal()) {
                 ganador = c;
             }
         }
@@ -148,10 +161,11 @@ public class Torneo {
 
     /**
      * Devieñve una sublista de tamaño 3 con los tres participantes con las mejores puntuaciones finales.
+     *
      * @return
      */
     public List<Participante> obtenerPodio() {
-        return this.obtenerClasificacion().subList(0,2);
+        return this.obtenerClasificacion().subList(0, 2);
         /*CÓDIGO ALTERNATIVO
         return this.obtenerClasificacion().stream().limit(3).toList();
          */
@@ -159,16 +173,17 @@ public class Torneo {
 
     /**
      * Calcula la media de las puntuaciones finales de todos los participantes
+     *
      * @return
      * @throws IllegalStateException Si no hay participantes
      */
     public double calcularMediaPuntuaciones()
-    throws  IllegalStateException{
+            throws IllegalStateException {
         if (this.participantes.isEmpty()) {
             throw new IllegalStateException("No hay participantes");
         }
         double suma = 0;
-        for (Participante c : this.participantes){
+        for (Participante c : this.participantes) {
             suma += c.calcularPuntuacionFinal();
         }
         return suma / this.participantes.size();
@@ -180,12 +195,13 @@ public class Torneo {
 
     /**
      * Obtiene la puntuación del ganador del torneo.
+     *
      * @return
      * @throws IllegalStateException Si no hay participantes
      */
     public double obtenerPuntuacionMaxima()
-    throws  IllegalStateException{
-        if (this.participantes.isEmpty()){
+            throws IllegalStateException {
+        if (this.participantes.isEmpty()) {
             new IllegalStateException("No hay participantes");
         }
         return this.obtenerGanador().calcularPuntuacionFinal();
@@ -197,12 +213,13 @@ public class Torneo {
 
     /**
      * Obtiene la puntuación del último clasificado
+     *
      * @return
      * @throws IllegalStateException Si no hay participantes
      */
     public double obtenerPuntuacionMinima()
-    throws IllegalStateException{
-        if (this.participantes.isEmpty()){
+            throws IllegalStateException {
+        if (this.participantes.isEmpty()) {
             new IllegalStateException("No hay participantes");
         }
         return this.obtenerClasificacion().get(this.participantes.size()).calcularPuntuacionFinal();
@@ -214,12 +231,13 @@ public class Torneo {
 
     /**
      * Busca un participante dentro de la lista de inscritos.
+     *
      * @param nuevo
      * @return
      */
     public boolean estaInscrito(Participante nuevo) {
-        for (Participante c: this.participantes){
-            if (c.getId() == nuevo.getId()){
+        for (Participante c : this.participantes) {
+            if (c.getId() == nuevo.getId()) {
                 return true;
             }
         }
@@ -231,6 +249,7 @@ public class Torneo {
 
     /**
      * Obtiene una copia de la lista de participantes
+     *
      * @return
      */
     public List<Participante> getParticipantes() {

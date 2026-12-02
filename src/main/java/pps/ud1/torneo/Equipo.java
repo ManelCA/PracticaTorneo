@@ -144,6 +144,8 @@ public class Equipo extends Participante {
         for (Participante integrante : this.integrantes) {
             total += integrante.calcularPuntuacionFinal();
         }
+        // Le añadimos el total multiplicado por 1.10
+        total = 1.10 * total;
         return total;
         /* CÓDIGO ALTERNATIVO
         return integrantes.stream()
